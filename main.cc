@@ -33,6 +33,14 @@
 #include "format.hh"
 #include "argparse.hpp"
 
+// What std::random_shuffle, gone since C++17, did in libstdc++
+template<class T>
+static void shuffle_with_rand(std::vector<T>& v)
+{
+	for (size_t i = 1; i < v.size(); i++)
+		std::swap(v[i], v[rand() % (i + 1)]);
+}
+
 #if defined (_MSC_VER)
 #define my_popcnt(x) __popcnt(x)
 #else
@@ -540,7 +548,7 @@ static void preimage()
 	for (unsigned int i = 0; i < 512; ++i)
 		message_bits[i] = i;
 
-	std::random_shuffle(message_bits.begin(), message_bits.end());
+	shuffle_with_rand(message_bits);
 	for (unsigned int i = 0; i < config_nr_message_bits; ++i) {
 		unsigned int r = message_bits[i] / 32;
 		unsigned int s = message_bits[i] % 32;
@@ -564,7 +572,7 @@ static void preimage()
 		for (unsigned int i = 0; i < 160; ++i)
 			hash_bits[i] = i;
 
-		std::random_shuffle(hash_bits.begin(), hash_bits.end());
+		shuffle_with_rand(hash_bits);
 		for (unsigned int i = 0; i < config_nr_hash_bits; ++i) {
 			unsigned int r = hash_bits[i] / 32;
 			unsigned int s = hash_bits[i] % 32;
@@ -597,7 +605,7 @@ static void second_preimage()
 	for (unsigned int i = 0; i < 512; ++i)
 		message_bits[i] = i;
 
-	std::random_shuffle(message_bits.begin(), message_bits.end());
+	shuffle_with_rand(message_bits);
 
 	/* Flip the first bit */
 	if (config_nr_message_bits > 0) {
@@ -621,7 +629,7 @@ static void second_preimage()
 	for (unsigned int i = 0; i < 160; ++i)
 		hash_bits[i] = i;
 
-	std::random_shuffle(hash_bits.begin(), hash_bits.end());
+	shuffle_with_rand(hash_bits);
 	for (unsigned int i = 0; i < config_nr_hash_bits; ++i) {
 		unsigned int r = hash_bits[i] / 32;
 		unsigned int s = hash_bits[i] % 32;
@@ -645,7 +653,7 @@ static void collision()
 	for (unsigned int i = 0; i < 512; ++i)
 		message_bits[i] = i;
 
-	std::random_shuffle(message_bits.begin(), message_bits.end());
+	shuffle_with_rand(message_bits);
 
 	/* Flip some random bit */
 	{
@@ -662,7 +670,7 @@ static void collision()
 	for (unsigned int i = 0; i < 160; ++i)
 		hash_bits[i] = i;
 
-	std::random_shuffle(hash_bits.begin(), hash_bits.end());
+	shuffle_with_rand(hash_bits);
 	for (unsigned int i = 0; i < config_nr_hash_bits; ++i) {
 		unsigned int r = hash_bits[i] / 32;
 		unsigned int s = hash_bits[i] % 32;
